@@ -1,0 +1,110 @@
+{
+  "info": {
+    "_postman_id": "eb04d004-22c5-44c6-8ced-103a09ba8554",
+    "name": "payment-service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "3974744"
+  },
+  "item": [
+    {
+      "name": "Create a payment (stripe example)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "epk_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "",
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"pm_card_visa\",\n  \"amount\": 2000,\n  \"currency\": \"EUR\",\n  \"description\": \"Postman stripe sandbox payment\",\n  \"merchant_ref\": \"POSTMAN-00001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{protocol}}://{{api_url}}:{{api_port}}/api/{{api_version}}/payments",
+          "protocol": "{{protocol}}",
+          "host": [
+            "{{api_url}}"
+          ],
+          "port": "{{api_port}}",
+          "path": [
+            "api",
+            "{{api_version}}",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create a payment (authorizeNet example)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "epk_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "",
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 1000,\n  \"currency\": \"EUR\",\n  \"card_number\": \"4111111111111111\",\n  \"expiration_month\": 12,\n  \"expiration_year\": 2030,\n  \"cvv\": \"900\",\n  \"holder_name\": \"John Doe\",\n  \"description\": \"Authorize.net sandbox payment\",\n  \"merchant_ref\": \"AUTHORIZE-ORDER-005\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{protocol}}://{{api_url}}:{{api_port}}/api/{{api_version}}/payments",
+          "protocol": "{{protocol}}",
+          "host": [
+            "{{api_url}}"
+          ],
+          "port": "{{api_port}}",
+          "path": [
+            "api",
+            "{{api_version}}",
+            "payments"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

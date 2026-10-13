@@ -1,0 +1,166 @@
+openapi: 3.0.3
+info:
+  title: Payment Service
+  version: 1.0.0
+security:
+  - MerchantKey: []
+paths:
+  /api/v1/payments:
+    post:
+      operationId: chargePayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [amount, currency, merchant_ref]
+              oneOf:
+                - required: [token]
+                  not:
+                    anyOf:
+                      - required: [card_number]
+                      - required: [expiration_month]
+                      - required: [expiration_year]
+                      - required: [cvv]
+                      - required: [holder_name]
+                - required: [card_number, expiration_month, expiration_year, cvv]
+                  not:
+                    required: [token]
+              properties:
+                token:
+                  description: Stripe PaymentMethod ID; mutually exclusive with card fields
+                  type: string
+                  minLength: 1
+                  pattern: '^pm_[A-Za-z0-9_]+$'
+                merchant_ref:
+                  description: Unique payment reference per merchant; reuse it when retrying the same payment
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                  pattern: '^[A-Za-z0-9._:-]+$'
+                amount:
+                  type: integer
+                  minimum: 1
+                  maximum: 99999999
+                currency:
+                  type: string
+                  enum: [EUR, USD]
+                description:
+                  type: string
+                  description: Optional order or payment description
+                card_number:
+                  type: string
+                  pattern: '^[0-9]{13,19}$'
+                expiration_month:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                expiration_year:
+                  type: integer
+                  minimum: 2000
+                  maximum: 2099
+                cvv:
+                  type: string
+                  pattern: '^[0-9]{3,4}$'
+                holder_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+      responses:
+        '201':
+          description: Payment succeeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '202':
+          description: Payment outcome requires reconciliation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Payment declined
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '403':
+          description: Merchant is unavailable
+        '404':
+          description: Route not found
+        '405':
+          description: Method not allowed
+        '409':
+          description: Merchant reference conflicts with a previous payment
+        '415':
+          description: Unsupported media type
+        '422':
+          description: Payment parameters violate application rules
+        '500':
+          description: Internal server error
+        '502':
+          description: External payment service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '503':
+          description: Payment service unavailable
+components:
+  securitySchemes:
+    MerchantKey:
+      type: http
+      scheme: bearer
+      description: Merchant API key verified against its stored hash
+  schemas:
+    Payment:
+      type: object
+      required: [id, status, amount, currency, provider_reference, failure_reason]
+      properties:
+        merchant_ref:
+          type: string
+        id:
+          type: string
+        status:
+          type: string
+          enum: [processing, succeeded, failed, unknown]
+        amount:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+        description:
+          type: string
+          nullable: true
+        provider_reference:
+          type: string
+          nullable: true
+        failure_reason:
+          type: string
+          nullable: true
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+  responses:
+    InvalidRequest:
+      description: Invalid request body or headers
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid merchant API key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
